@@ -1,0 +1,14 @@
+# File catatan lokal (tidak ikut di-push ke GitHub)
+Plan
+
+# Environment & rahasia lokal
+.env
+.env.*
+
+# Editor & OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.log
