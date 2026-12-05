@@ -1,4 +1,4 @@
-# SiBot (Project Responsi Kelompok)
+# SiBot (Project Responsi)
 
 Repository ini merupakan project tugas responsi pembuatan aplikasi chatbot mobile bernama SiBot yang dikerjakan secara berkelompok. Project dibagi menjadi dua folder utama, yaitu `App_message` untuk aplikasi mobile berbasis Flutter dan `abot` untuk backend REST API berbasis PHP.
 
