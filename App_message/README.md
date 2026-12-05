@@ -1,7 +1,6 @@
 ### App_message (SiBot)
 
-Aplikasi mobile chatbot sederhana berbasis Flutter yang terhubung ke backend PHP di folder `../abot`. Project ini dibuat memakai perintah `flutter create --empty` agar struktur awalnya bersih tanpa kode bawaan counter.
-
+Aplikasi mobile chatbot sederhana berbasis Flutter yang terhubung ke backend PHP di folder `../abot`.
 ### Alur Kerja Aplikasi
 
 1. Pengguna mengetik pesan atau memilih salah satu chip pertanyaan cepat di bagian bawah layar.
