@@ -49,6 +49,37 @@ void main() {
       expect(result.message, 'OK');
       expect(result.response, 'Halo! Ada yang bisa aku bantu?');
     });
+
+    test('sendMessage otomatis fallback ke STB saat server lokal gagal',
+        () async {
+      final mockClient = MockClient((request) async {
+        if (request.url.host == 'localhost') {
+          throw Exception('Connection refused');
+        }
+        expect(request.url.host, 'stb.example.com');
+        return http.Response(
+          jsonEncode({
+            'timestamp': '2026-12-05 00:15:00',
+            'message': 'OK',
+            'input': 'apa itu flutter',
+            'response': 'Flutter adalah framework UI dari Google.',
+            'source': 'ai',
+          }),
+          200,
+          headers: {'content-type': 'application/json; charset=utf-8'},
+        );
+      });
+
+      final service = BotApiService(
+        baseUrl: 'http://localhost:8000',
+        fallbackBaseUrl: 'https://stb.example.com',
+        client: mockClient,
+      );
+
+      final result = await service.sendMessage('apa itu flutter');
+      expect(result.response, 'Flutter adalah framework UI dari Google.');
+      expect(result.source, 'ai');
+    });
   });
 
   group('ChatScreen UI', () {

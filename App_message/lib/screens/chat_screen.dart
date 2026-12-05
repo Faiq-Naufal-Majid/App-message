@@ -73,6 +73,9 @@ class _ChatScreenState extends State<ChatScreen> {
       _textController.clear();
     }
 
+    // Simpan konteks percakapan sebelum pesan terbaru ditambahkan
+    final previousMessages = List<ChatMessage>.from(_messages);
+
     setState(() {
       _messages.add(
         ChatMessage(
@@ -87,7 +90,10 @@ class _ChatScreenState extends State<ChatScreen> {
     _scrollToBottom();
 
     try {
-      final result = await _apiService.sendMessage(text);
+      final result = await _apiService.sendMessage(
+        text,
+        history: previousMessages,
+      );
       if (!mounted) return;
       setState(() {
         _isTyping = false;
@@ -97,6 +103,7 @@ class _ChatScreenState extends State<ChatScreen> {
             text: result.response ?? 'Maaf, belum ada jawaban untuk itu.',
             isUser: false,
             timestamp: DateTime.now(),
+            source: result.source,
           ),
         );
       });
@@ -249,6 +256,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     final newKey = keyController.text.trim();
                     if (newUrl.isNotEmpty) {
                       _apiService.baseUrl = newUrl;
+                      _apiService.useAutoFallback = false;
                     }
                     if (newKey.isNotEmpty) {
                       _apiService.apiKey = newKey;

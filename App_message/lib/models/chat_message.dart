@@ -5,6 +5,7 @@ class ChatMessage {
   final bool isUser;
   final DateTime timestamp;
   final bool isError;
+  final String? source;
 
   const ChatMessage({
     required this.id,
@@ -12,6 +13,7 @@ class ChatMessage {
     required this.isUser,
     required this.timestamp,
     this.isError = false,
+    this.source,
   });
 
   /// Format waktu bergaya 12 jam (contoh: `12.30 PM`) mengikuti referensi UI.

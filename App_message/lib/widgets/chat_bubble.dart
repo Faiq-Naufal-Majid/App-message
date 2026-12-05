@@ -38,10 +38,6 @@ class ChatBubble extends StatelessWidget {
               isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            if (!isUser) ...[
-              _buildAvatar(isUser: false, isError: message.isError),
-              const SizedBox(width: 8),
-            ],
             ConstrainedBox(
               constraints: BoxConstraints(maxWidth: maxBubbleWidth),
               child: Container(
@@ -90,14 +86,16 @@ class ChatBubble extends StatelessWidget {
                   children: [
                     Align(
                       alignment: Alignment.centerLeft,
-                      child: SelectableText(
-                        message.text,
-                        style: TextStyle(
-                          color: message.isError
-                              ? AppTheme.errorRed
-                              : Colors.white,
-                          fontSize: 14.5,
-                          height: 1.4,
+                      child: SelectableText.rich(
+                        _buildFormattedText(
+                          message.text,
+                          TextStyle(
+                            color: message.isError
+                                ? AppTheme.errorRed
+                                : Colors.white,
+                            fontSize: 14.5,
+                            height: 1.45,
+                          ),
                         ),
                       ),
                     ),
@@ -105,6 +103,39 @@ class ChatBubble extends StatelessWidget {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        if (!isUser && message.source == 'ai') ...[
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 1.5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppTheme.primaryGreen
+                                  .withValues(alpha: 0.25),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.auto_awesome_rounded,
+                                  size: 10,
+                                  color: Color(0xFFC5E8A1),
+                                ),
+                                SizedBox(width: 3),
+                                Text(
+                                  'AI',
+                                  style: TextStyle(
+                                    color: Color(0xFFC5E8A1),
+                                    fontSize: 9.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                        ],
                         Text(
                           message.formattedTime,
                           style: TextStyle(
@@ -137,6 +168,76 @@ class ChatBubble extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// Merapikan markdown sederhana dari balasan AI (`**tebal**`, `*miring*`,
+  /// `` `kode` ``, dan bullet `* ` / `- `) agar tampil bersih di bubble chat.
+  TextSpan _buildFormattedText(String rawText, TextStyle baseStyle) {
+    final cleaned = rawText
+        .replaceAll('\r\n', '\n')
+        .replaceAllMapped(
+          RegExp(r'^[ \t]*[\*\-][ \t]+', multiLine: true),
+          (_) => '• ',
+        )
+        .replaceAllMapped(
+          RegExp(r'^#{1,6}[ \t]+(.+)$', multiLine: true),
+          (m) => '**${m.group(1)}**',
+        );
+
+    final pattern = RegExp(r'\*\*(.+?)\*\*|\*(.+?)\*|`([^`]+)`');
+    final spans = <InlineSpan>[];
+    var currentIndex = 0;
+
+    for (final match in pattern.allMatches(cleaned)) {
+      if (match.start > currentIndex) {
+        spans.add(
+          TextSpan(
+            text: cleaned.substring(currentIndex, match.start),
+            style: baseStyle,
+          ),
+        );
+      }
+
+      if (match.group(1) != null) {
+        spans.add(
+          TextSpan(
+            text: match.group(1),
+            style: baseStyle.copyWith(fontWeight: FontWeight.w700),
+          ),
+        );
+      } else if (match.group(2) != null) {
+        spans.add(
+          TextSpan(
+            text: match.group(2),
+            style: baseStyle.copyWith(fontStyle: FontStyle.italic),
+          ),
+        );
+      } else if (match.group(3) != null) {
+        spans.add(
+          TextSpan(
+            text: match.group(3),
+            style: baseStyle.copyWith(
+              fontFamily: 'monospace',
+              fontSize: 13.5,
+              backgroundColor: Colors.black.withValues(alpha: 0.22),
+            ),
+          ),
+        );
+      }
+
+      currentIndex = match.end;
+    }
+
+    if (currentIndex < cleaned.length) {
+      spans.add(
+        TextSpan(
+          text: cleaned.substring(currentIndex),
+          style: baseStyle,
+        ),
+      );
+    }
+
+    return TextSpan(style: baseStyle, children: spans);
   }
 
   Widget _buildAvatar({required bool isUser, required bool isError}) {

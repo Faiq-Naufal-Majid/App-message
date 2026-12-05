@@ -127,7 +127,7 @@ class ChatHeader extends StatelessWidget {
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      isTyping ? 'Sedang mengetik...' : 'Online • Asisten QnA',
+                      isTyping ? 'Sedang mengetik...' : 'Online • Asisten AI',
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.92),
                         fontSize: 11.5,
