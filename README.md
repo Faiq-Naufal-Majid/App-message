@@ -1,58 +1,20 @@
-# SiBot — App_message & Backend API (`abot`)
+# SiBot (Project Responsi Kelompok)
 
-Repository ini berisi project kelompok aplikasi chatbot mobile **SiBot** yang terdiri dari dua bagian utama:
+Repository ini merupakan project tugas responsi pembuatan aplikasi chatbot mobile bernama SiBot yang dikerjakan secara berkelompok. Project dibagi menjadi dua folder utama, yaitu `App_message` untuk aplikasi mobile berbasis Flutter dan `abot` untuk backend REST API berbasis PHP.
 
-| Folder | Deskripsi | Dokumentasi |
-|---|---|---|
-| `App_message/` | Aplikasi mobile chatbot berbasis **Flutter** (`flutter create --empty`) | [App_message/README.md](App_message/README.md) |
-| `abot/` | Backend REST API sederhana berbasis **PHP** dengan basis pengetahuan `data.json` | [abot/README.md](abot/README.md) |
+### Anggota Tim
 
----
+| No | Nama | NIM | Peran | Pembagian Tugas |
+|---|---|---|---|---|
+| 1 | Anggota 1 | `...` | Lead & Integrasi API | Setup repository, konfigurasi API, model data, dan integrasi HTTP |
+| 2 | Anggota 2 | `...` | UI Tema & Header | Desain palet warna aplikasi dan komponen header chat |
+| 3 | Anggota 3 | `...` | UI Chat & Animasi | Komponen bubble chat, formatting teks balasan, dan animasi mengetik |
+| 4 | Anggota 4 | `...` | UI Interaksi & Pengaturan | Kolom input pesan, quick reply, dan menu pengaturan server |
+| 5 | Anggota 5 | `...` | Backend & Pengujian | Pengembangan backend `abot`, deploy ke server, serta pengujian |
 
-## Cara Menjalankan Project
+### Dokumentasi Project
 
-### 1. Jalankan Backend PHP (`abot`)
+Penjelasan lengkap mengenai alur aplikasi, struktur folder, integrasi kode, dan cara menjalankan project dapat dilihat pada masing-masing dokumentasi berikut:
 
-```bash
-cd abot
-php -S 0.0.0.0:8000
-```
-
-Tes endpoint lewat browser atau terminal:
-
-```bash
-curl "http://localhost:8000/index.php?key=qna-st407&input=halo"
-```
-
-### 2. Jalankan Aplikasi Flutter (`App_message`)
-
-Buka terminal baru:
-
-```bash
-cd App_message
-flutter pub get
-flutter run
-```
-
-> **Tips Koneksi:**
-> - **Android Emulator**: otomatis mengarah ke `http://10.0.2.2:8000`.
-> - **Web / Desktop**: otomatis mengarah ke `http://localhost:8000`.
-> - **HP Fisik / XAMPP**: ubah Base URL langsung dari tombol pengaturan (pojok kanan atas aplikasi).
-
----
-
-## Alur Kerja Kolaborasi Tim
-
-1. Clone repository lalu buat branch baru sesuai bagian tugas:
-   ```bash
-   git checkout -b fitur/nama-bagian
-   ```
-2. Commit perubahan secara berkala:
-   ```bash
-   git add .
-   git commit -m "feat: deskripsi singkat perubahan"
-   ```
-3. Push branch dan buat **Pull Request (PR)** ke branch `main`:
-   ```bash
-   git push -u origin fitur/nama-bagian
-   ```
+- Dokumentasi lengkap aplikasi dan alur project: [App_message/README.md](App_message/README.md)
+- Dokumentasi backend API dan deploy server: [abot/README.md](abot/README.md)

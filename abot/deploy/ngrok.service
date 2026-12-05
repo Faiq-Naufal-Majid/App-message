@@ -1,0 +1,17 @@
+[Unit]
+Description=Ngrok Tunnel 24 Jam untuk SiBot (abot)
+After=network-online.target abot.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+# Static domain gratis dari dashboard Ngrok
+ExecStart=/usr/local/bin/ngrok http --url=recess-consensus-blah.ngrok-free.dev 8085
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

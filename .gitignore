@@ -4,6 +4,7 @@ Plan
 # Environment & rahasia lokal
 .env
 .env.*
+!.env.example
 
 # Editor & OS
 .DS_Store

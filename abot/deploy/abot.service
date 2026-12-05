@@ -1,0 +1,18 @@
+[Unit]
+Description=SiBot (abot) Hybrid PHP Chatbot API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Sesuaikan User dan path folder abot di STB kamu (misal: /home/armbian/Responsi/abot)
+User=root
+WorkingDirectory=/opt/abot
+ExecStart=/usr/bin/php -S 0.0.0.0:8085 -t /opt/abot
+Restart=always
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
