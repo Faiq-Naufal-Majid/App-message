@@ -1,4 +1,4 @@
-# SiBot (Project Responsi)
+# SiBot (Project Responsi Kelompok 4)
 
 Repository ini merupakan project tugas responsi pembuatan aplikasi chatbot mobile bernama SiBot yang dikerjakan secara berkelompok. Project dibagi menjadi dua folder utama, yaitu `App_message` untuk aplikasi mobile berbasis Flutter dan `abot` untuk backend REST API berbasis PHP.
 
@@ -10,7 +10,7 @@ Repository ini merupakan project tugas responsi pembuatan aplikasi chatbot mobil
 | 2 | Anggota 2 | UI Tema & Header | Desain palet warna aplikasi dan komponen header chat |
 | 3 | Anggota 3 | UI Chat & Animasi | Komponen bubble chat, formatting teks balasan, dan animasi mengetik |
 | 4 | Anggota 4 | UI Interaksi & Pengaturan | Kolom input pesan, quick reply, dan menu pengaturan server |
-| 5 | Anggota 5 | Backend & Pengujian | Pengembangan backend `abot`, deploy ke server, serta pengujian |
+| 5 | Faiq naufal M | Backend & Pengujian | Pengembangan backend `abot`, deploy ke server, serta pengujian |
 
 ### Catatan untuk Anggota Tim Sebelum Push Perubahan
 
