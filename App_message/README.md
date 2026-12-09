@@ -1,20 +1,18 @@
 # App_message (SiBot)
 
-Aplikasi mobile chatbot berbasis Flutter yang terhubung ke backend REST API PHP di folder `../abot` untuk memproses pertanyaan pengguna dan menampilkan balasan dalam bentuk antarmuka percakapan.
+`App_message` atau **SiBot** adalah aplikasi pesan sederhana berbasis Flutter yang memungkinkan pengguna bertukar pesan langsung dengan bot melalui tampilan chat.
 
 ### Gambaran Umum dan Fitur Utama
 
-SiBot dirancang mengikuti referensi antarmuka chat mobile dengan dominasi warna hijau olive, abu gelap, dan latar terang yang bersih. Beberapa fitur utama yang ada pada aplikasi ini:
+SiBot dibuat sebagai aplikasi obrolan yang ringan dan mudah digunakan. Pengguna cukup mengetik pertanyaan atau sapaan di kolom pesan, lalu SiBot akan membalas secara otomatis layaknya aplikasi chat pada umumnya. Untuk pertanyaan umum yang sudah ada di daftar jawaban, bot langsung memberikan balasan dengan cepat, sedangkan untuk pertanyaan lain di luar daftar, bot tetap bisa merespons dengan bantuan layanan AI di sisi backend.
 
-1. Percakapan real-time dengan backend hybrid (`data.json` lokal dan modul `botAI.php`).
-2. Pengiriman konteks riwayat chat otomatis (maksimal 6 pesan terakhir) sehingga balasan AI tetap nyambung dengan pertanyaan sebelumnya.
-3. Mekanisme auto-fallback koneksi: mencoba server lokal terlebih dahulu, lalu otomatis beralih ke server cadangan jika server lokal tidak aktif.
-4. Chip pertanyaan cepat (quick reply) yang disesuaikan dengan topik di `abot/data.json`.
-5. Animasi kemunculan bubble chat dan indikator mengetik tiga titik selama menunggu respons server.
-6. Parser teks sederhana pada bubble chat untuk merapikan format tebal (`**teks**`), miring (`*teks*`), kode (`` `kode` ``), dan daftar poin (`* ` atau `- `).
-7. Penanda kecil `AI` pada bubble balasan yang dihasilkan oleh modul `botAI.php`.
-8. Menu pengaturan Base URL dan API key langsung dari dalam aplikasi tanpa perlu mengubah kode dan melakukan rebuild.
-9. Tombol reset untuk memulai ulang percakapan.
+Beberapa fitur utama yang tersedia di aplikasi ini:
+- Ruang chat langsung antara pengguna dan bot dengan tampilan bubble yang jelas antara pesan masuk dan pesan keluar.
+- Balasan bot yang mengikuti konteks obrolan sebelumnya sehingga percakapan terasa lebih nyambung.
+- Tombol pertanyaan cepat (quick reply) di bagian bawah agar pengguna bisa langsung mencoba mengobrol tanpa harus mengetik dari awal.
+- Indikator mengetik saat bot sedang memproses jawaban, scroll otomatis ke pesan terbaru, dan pemberitahuan langsung di chat jika koneksi sedang bermasalah.
+- Koneksi otomatis yang bisa beralih ke server cadangan jika server lokal sedang tidak dinyalakan.
+- Menu pengaturan untuk mengubah alamat server dan API key langsung dari aplikasi, serta tombol reset untuk memulai ulang obrolan.
 
 ### Spesifikasi Teknis dan Dependensi
 
@@ -68,46 +66,52 @@ Responsi/
     └── README.md
 ```
 
-### Alur Kerja Project Secara Rinci
+### Alur Kerja Project
 
-Berikut urutan lengkap proses yang terjadi dari saat pengguna mengirim pesan hingga balasan tampil di layar:
+Secara singkat, alur pengiriman pesan sampai muncul balasan berjalan seperti ini:
 
-1. Inisialisasi halaman
-   Saat `ChatScreen` pertama kali dibuka, `initState()` memanggil `_addInitialGreeting()` untuk menampilkan sapaan awal `"Halo, ada yang bisa saya bantu?"` di daftar pesan.
+```text
+User -> BotApiService -> abot/index.php -> data.json / botAI.php -> JSON -> ChatBubble
+```
 
-2. Input pesan dari user
-   User mengetik pesan di `ChatInputBar` lalu menekan tombol kirim (atau menekan Enter), atau memilih salah satu chip pada `QuickReplyBar`. Keduanya memanggil fungsi `_handleSend()` di `ChatScreen`.
+Penjelasan tiap tahapnya:
 
-3. Pembaruan state UI sebelum request
-   Sebelum pesan terbaru ditambahkan, `ChatScreen` menyalin daftar pesan sebelumnya (`previousMessages`) sebagai riwayat konteks. Pesan user langsung dimasukkan ke `_messages`, `_isTyping` diubah menjadi `true` agar `TypingIndicator` muncul, dan `ListView` otomatis scroll ke posisi paling bawah.
+1. **Halaman dibuka**
+   Saat `ChatScreen` pertama kali dijalankan, `initState()` langsung menambahkan pesan pembuka `"Halo, ada yang bisa saya bantu?"` supaya layar chat tidak kosong.
 
-4. Pembentukan URL dan pengiriman request
-   `BotApiService.sendMessage(text, history: previousMessages)` menyaring maksimal 6 pesan terakhir yang bukan error, memotong teks yang terlalu panjang agar URL tetap ringan, lalu mengubahnya menjadi JSON string pada parameter `history`. `ApiConfig.buildChatUri()` membentuk URL lengkap ke `index.php?key=...&input=...&history=...`.
+2. **User mengirim pesan**
+   User bisa mengetik di `ChatInputBar` lalu tekan kirim/Enter, atau klik salah satu tombol di `QuickReplyBar`. Keduanya memanggil `_handleSend()` di `ChatScreen`.
 
-5. Mekanisme Auto-Fallback Server
-   Jika user belum mengubah URL secara manual di menu Pengaturan (`useAutoFallback == true`), `BotApiService` mencoba menghubungi server lokal (`baseUrl`) terlebih dahulu dengan batas waktu singkat 2 detik (`localProbeTimeout`).
-   - Jika server lokal aktif, respons langsung diambil dari server lokal.
-   - Jika server lokal tidak aktif (gagal koneksi atau timeout) dan `fallbackBaseUrl` terisi, `BotApiService` otomatis mengulang request yang sama ke server cadangan dengan timeout 20 detik (`requestTimeout`).
-   - Jika server lokal aktif tetapi mengembalikan error API (seperti `401 API Key is not valid`), aplikasi tidak melakukan fallback dan langsung menampilkan pesan error dari server.
+3. **Tampilan langsung diperbarui**
+   Sebelum pesan baru dimasukkan, daftar pesan sebelumnya disalin dulu sebagai riwayat konteks (`previousMessages`). Setelah itu pesan user langsung tampil di layar, indikator mengetik (`TypingIndicator`) dimunculkan, dan daftar chat otomatis scroll ke bawah.
 
-6. Pemrosesan di backend `abot`
-   `abot/index.php` memvalidasi method (`GET`/`POST`), memeriksa API key dengan `hash_equals()`, serta mengecek input kosong dan batas panjang karakter. Selanjutnya `abot/funcs.php` menormalisasi teks dan menghitung skor kemiripan terhadap seluruh entri di `abot/data.json` menggunakan kombinasi `similar_text()` (60%) dan kecocokan kata Jaccard (40%).
-   - Jika skor >= 65% (`QNA_THRESHOLD`), backend langsung memilih salah satu jawaban acak dari entri yang cocok di `data.json` (`source: "qna"`).
-   - Jika skor < 65% dan `AI_API_KEY` tersedia di `.env`, backend meneruskan pertanyaan beserta `history` ke `abot/botAI.php` via cURL (`source: "ai"`, batas output 4000 token). Jika jawaban mencapai batas token (`finishReason == "MAX_TOKENS"`), backend menambahkan catatan agar user bisa mengetik `"lanjutkan"`.
-   - Jika `AI_API_KEY` belum diisi atau koneksi ke layanan AI gagal, backend mengembalikan pesan fallback aman (`source: "fallback"`).
+4. **Request dikirim ke server**
+   `BotApiService.sendMessage()` mengambil maksimal 6 pesan terakhir (selain pesan error) untuk dikirim sebagai parameter `history`. Lalu `ApiConfig.buildChatUri()` menyusun URL lengkap ke `index.php?key=...&input=...&history=...`.
 
-7. Parsing respons dan pembaruan UI
-   `BotApiService` melakukan decode UTF-8 dan `jsonDecode()` menjadi objek `BotApiResponse`. `ChatScreen` mematikan `_isTyping`, menambahkan pesan balasan bot (atau bubble error merah jika terjadi `BotApiException`) ke `_messages`, lalu melakukan auto-scroll ke pesan terbaru.
+5. **Pengecekan server lokal dan fallback otomatis**
+   Selama user belum mengganti URL manual di menu Pengaturan, aplikasi mencoba menghubungi server lokal dulu selama 2 detik.
+   - Kalau server lokal aktif, jawaban langsung diambil dari sana.
+   - Kalau server lokal mati atau timeout, request otomatis diarahkan ke server cadangan dengan batas waktu 20 detik.
+   - Kalau server lokal hidup tapi mengembalikan error API (misalnya API key salah `401`), error langsung ditampilkan tanpa pindah ke server cadangan.
+
+6. **Pemrosesan di backend `abot`**
+   `abot/index.php` mengecek method (`GET`/`POST`), mencocokkan API key dengan `hash_equals()`, lalu memvalidasi isi pesan. Setelah itu `abot/funcs.php` menormalisasi teks dan menghitung kemiripannya dengan `abot/data.json` memakai gabungan `similar_text()` (60%) dan kecocokan kata (40%).
+   - Jika skor minimal 65%, backend langsung mengambil jawaban acak dari entri yang cocok di `data.json` (`source: "qna"`).
+   - Jika skor di bawah 65% dan `AI_API_KEY` terisi di `.env`, pertanyaan beserta `history` diteruskan ke `abot/botAI.php` lewat cURL (`source: "ai"`, batas output 4000 token). Jika jawaban menyentuh batas token, bot otomatis menambahkan catatan agar user bisa mengetik `"lanjutkan"`.
+   - Jika `AI_API_KEY` belum diisi atau koneksi AI sedang bermasalah, backend mengembalikan pesan fallback biasa (`source: "fallback"`).
+
+7. **Respons ditampilkan di layar**
+   `BotApiService` membaca respons JSON menjadi `BotApiResponse`. Setelah itu `ChatScreen` mematikan indikator mengetik, menampilkan balasan bot (atau bubble error jika koneksi gagal), lalu scroll lagi ke pesan paling bawah.
 
 ### Format Komunikasi API (JSON)
 
-Endpoint utama yang dipanggil aplikasi:
+Aplikasi mengirim pertanyaan lewat endpoint berikut:
 
 ```text
 GET /index.php?key=qna-st407&input=halo&history=[...]
 ```
 
-Contoh respons sukses dari `data.json`:
+Contoh respons saat jawaban diambil dari `data.json`:
 
 ```json
 {
@@ -120,7 +124,7 @@ Contoh respons sukses dari `data.json`:
 }
 ```
 
-Contoh respons sukses dari modul `botAI.php`:
+Contoh respons saat jawaban diproses oleh `botAI.php`:
 
 ```json
 {
@@ -133,89 +137,99 @@ Contoh respons sukses dari modul `botAI.php`:
 }
 ```
 
-Daftar status error yang ditangani:
+Keterangan field JSON:
+- `timestamp`: waktu server saat memproses permintaan.
+- `message`: status respons (`"OK"` jika berhasil, atau pesan error jika gagal).
+- `input`: teks pertanyaan yang dikirim user.
+- `response`: teks balasan dari bot.
+- `source`: asal jawaban (`"qna"` dari `data.json`, `"ai"` dari `botAI.php`, atau `"fallback"` jika gagal/tidak cocok).
+- `score`: persentase kemiripan tertinggi terhadap `data.json` (`0` sampai `100`).
+
+Status error HTTP yang ditangani backend:
 
 | HTTP Status | Kondisi | Keterangan `message` |
 |---|---|---|
-| `400` | Parameter `key`/`input` hilang, kosong, atau melebihi batas panjang | `Missing required parameters...` / `Parameter 'input' cannot be empty.` |
-| `401` | Nilai parameter `key` tidak cocok dengan `APP_API_KEY` | `API Key is not valid.` |
+| `400` | Parameter `key`/`input` tidak dikirim, kosong, atau terlalu panjang | `Missing required parameters...` / `Parameter 'input' cannot be empty.` |
+| `401` | Nilai `key` tidak cocok dengan `APP_API_KEY` | `API Key is not valid.` |
 | `405` | Method HTTP bukan `GET` atau `POST` | `Method not allowed. Use GET or POST.` |
-| `500` | File `data.json` gagal dibaca atau format JSON rusak | `Failed to load knowledge base.` |
+| `500` | File `data.json` gagal dimuat atau format JSON rusak | `Failed to load knowledge base.` |
 
-Selain endpoint chat, backend juga menyediakan endpoint cek status di `GET /index.php?health=1` untuk memastikan server aktif dan melihat apakah konfigurasi AI sudah terpasang.
+Tersedia juga endpoint cek status di `GET /index.php?health=1` untuk memastikan server sedang aktif dan mengecek apakah `AI_API_KEY` sudah terpasang.
 
-### Penjelasan Detail Setiap File Kode
+### Penjelasan File Kode di `lib/`
 
 #### 1. `lib/main.dart`
-Titik masuk aplikasi. Mengatur `SystemUiOverlayStyle` agar status bar Android menyatu dengan warna header hijau, lalu menjalankan `AppMessageApp` dengan `AppTheme.lightTheme` dan halaman utama `ChatScreen`.
+File awal yang dijalankan Flutter. Mengatur status bar Android supaya transparan menyatu dengan header hijau, lalu memanggil `AppMessageApp` dengan tema dari `AppTheme` dan halaman utama `ChatScreen`.
 
 #### 2. `lib/config/api_config.dart`
-Berisi seluruh konstanta koneksi:
-- `defaultApiKey`: bernilai `'qna-st407'`, sesuai default backend `abot`.
-- `requestTimeout`: 20 detik (memberi ruang untuk respons AI).
-- `localProbeTimeout`: 2 detik (pengecekan cepat server lokal sebelum fallback).
-- `fallbackStbUrl`: alamat server publik cadangan jika server lokal tidak dinyalakan.
-- `defaultBaseUrl`: memilih `http://10.0.2.2:8000` untuk Android (karena pada emulator Android, `localhost` mengarah ke emulator sendiri bukan komputer host) dan `http://localhost:8000` untuk Web/Desktop.
-- `buildChatUri()`: merapikan trailing slash pada URL, menambahkan `/index.php` otomatis jika belum ada, dan melakukan URL encoding pada `key`, `input`, serta `history`.
+Menyimpan semua pengaturan dasar koneksi ke backend:
+- `defaultApiKey`: default `'qna-st407'`, sesuai konfigurasi `abot`.
+- `requestTimeout`: 20 detik agar cukup menunggu balasan AI.
+- `localProbeTimeout`: 2 detik untuk cek cepat server lokal sebelum pindah ke server cadangan.
+- `fallbackStbUrl`: alamat server cadangan jika server lokal tidak aktif.
+- `defaultBaseUrl`: otomatis memakai `http://10.0.2.2:8000` di Android Emulator (karena `localhost` di emulator menunjuk ke emulator sendiri) dan `http://localhost:8000` di Web/Desktop.
+- `buildChatUri()`: menyusun URL lengkap ke `index.php` sekaligus meng-encode parameter `key`, `input`, dan `history`.
 
 #### 3. `lib/models/chat_message.dart`
-Class model `ChatMessage` yang menyimpan `id`, `text`, `isUser`, `timestamp`, `isError`, dan `source`. Dilengkapi getter `formattedTime` yang mengubah `DateTime` menjadi format 12 jam (contoh: `1.32 AM` atau `12.30 PM`).
+Model data `ChatMessage` untuk menyimpan informasi satu bubble chat (`id`, `text`, `isUser`, `timestamp`, `isError`, dan `source`). Ada juga getter `formattedTime` untuk mengubah jam ke format 12 jam seperti `1.32 AM` atau `12.30 PM`.
 
 #### 4. `lib/services/bot_api_service.dart`
-Berisi tiga class utama:
-- `BotApiResponse`: model hasil parsing JSON dari server (`timestamp`, `message`, `input`, `response`, `source`).
-- `BotApiException`: class error khusus dengan flag `isNetworkError` untuk membedakan error jaringan (layak fallback) dan error validasi dari server.
-- `BotApiService`: mengelola instance `http.Client`, menyusun payload `history` (`_encodeHistory`), menambahkan header `ngrok-skip-browser-warning: true` secara otomatis jika host memakai domain Ngrok, serta menjalankan alur request lokal ke fallback. Constructor juga menerima `http.Client? client` agar mudah diuji dengan `MockClient`.
+Bagian yang mengatur komunikasi HTTP dengan backend `abot`, terdiri dari 3 class:
+- `BotApiResponse`: menampung hasil parsing JSON dari server.
+- `BotApiException`: class error khusus dengan penanda `isNetworkError` untuk membedakan error jaringan dan error validasi API.
+- `BotApiService`: mengirim request pakai `http.Client`, menyiapkan maksimal 6 pesan terakhir lewat `_encodeHistory()`, menambahkan header `ngrok-skip-browser-warning: true` secara otomatis jika URL memakai domain Ngrok, serta menjalankan fallback ke server cadangan. Constructor-nya menerima `http.Client?` opsional supaya gampang dites pakai `MockClient`.
 
 #### 5. `lib/theme/app_theme.dart`
-Menyimpan palet warna terpusat agar konsisten di seluruh widget:
+Menyimpan daftar warna aplikasi di satu tempat supaya konsisten:
 - `primaryGreen` (`#78B13F`) dan `primaryGreenDark` (`#5D922B`) untuk header, bubble user, dan tombol kirim.
-- `primaryGreenSoft` (`#EAF4DF`) untuk latar chip quick reply.
-- `darkSlate` (`#474E56`) dan `darkSlateLight` (`#5B636D`) untuk bubble bot, avatar, dan kolom input.
-- `canvasBg` (`#F5F7F2`) untuk latar area percakapan.
-- `errorRed` dan `errorBg` untuk tampilan bubble saat terjadi gangguan koneksi.
+- `primaryGreenSoft` (`#EAF4DF`) untuk warna chip quick reply.
+- `darkSlate` (`#474E56`) dan `darkSlateLight` (`#5B636D`) untuk bubble bot, avatar robot, dan kolom input.
+- `canvasBg` (`#F5F7F2`) untuk latar belakang layar chat.
+- `errorRed` dan `errorBg` untuk bubble ketika terjadi gangguan koneksi.
 
 #### 6. `lib/screens/chat_screen.dart`
-Halaman utama yang menyusun `ChatHeader`, daftar pesan (`ListView.builder`), `QuickReplyBar`, dan `ChatInputBar` dalam satu `Column`. Fungsi penting di file ini:
-- `_handleSend([String? quickText])`: memproses pengiriman pesan dari kolom input maupun quick reply secara asynchronous.
-- `_scrollToBottom()`: menggunakan `WidgetsBinding.instance.addPostFrameCallback` agar list bergulir halus ke pesan terbaru setelah widget selesai dirender.
-- `_handleResetChat()`: membersihkan daftar pesan dan mengembalikan sapaan awal.
-- `_showSettingsSheet()`: menampilkan modal bottom sheet berisi input Base URL, API key, dan 3 tombol preset (`10.0.2.2:8000`, `localhost:8000`, `localhost/abot`). Ketika user menyimpan URL manual, `useAutoFallback` otomatis dimatikan agar pilihan manual selalu diprioritaskan.
+Halaman utama chat yang menggabungkan `ChatHeader`, daftar pesan (`ListView.builder`), `QuickReplyBar`, dan `ChatInputBar`. Fungsi utamanya:
+- `_handleSend([String? quickText])`: mengirim pesan dari kolom ketik maupun quick reply secara asynchronous.
+- `_scrollToBottom()`: menggulir daftar chat ke pesan paling bawah setiap ada pesan baru.
+- `_handleResetChat()`: mengosongkan percakapan dan memunculkan kembali sapaan awal.
+- `_showSettingsSheet()`: membuka menu Pengaturan Server (input Base URL, API key, dan 3 tombol preset: `10.0.2.2:8000`, `localhost:8000`, `localhost/abot`). Jika user menyimpan URL manual, `useAutoFallback` dimatikan agar URL pilihan user tetap dipakai.
 
 #### 7. `lib/widgets/chat_header.dart`
-Header melengkung di bagian atas layar dengan gradasi hijau olive, avatar bulat ikon robot, judul `SiBot`, badge status yang berubah dinamis (`Online • Asisten AI` atau `Sedang mengetik...`), serta tombol aksi reset di kiri atas dan pengaturan di kanan atas.
+Header melengkung di bagian atas dengan gradasi hijau olive, avatar robot di tengah, teks `SiBot`, status dinamis (`Online • Asisten AI` atau `Sedang mengetik...`), tombol reset di kiri atas, dan tombol pengaturan di kanan atas.
 
 #### 8. `lib/widgets/chat_bubble.dart`
-Menampilkan satu gelembung pesan dengan animasi masuk halus menggunakan `TweenAnimationBuilder`.
-- Pesan bot: rata kiri, disertai avatar robot di sebelah kiri, bubble abu gelap, badge `AI` jika `source == 'ai'`, dan warna merah muda jika `isError == true`.
-- Pesan user: rata kanan, bubble gradasi hijau olive, jam, dan ikon centang ganda.
-- `_buildFormattedText()`: fungsi ringan berbasis `RegExp` dan `TextSpan` untuk mengubah markdown sederhana (`**tebal**`, `*miring*`, `` `kode` ``, heading `#`, serta bullet `* ` / `- `) menjadi teks terformat rapi di `SelectableText.rich` tanpa perlu package tambahan.
+Menampilkan satu gelembung pesan dengan animasi muncul halus (`TweenAnimationBuilder`).
+- Bubble bot berada di kiri dengan avatar robot, warna abu gelap, badge kecil `AI` jika `source == 'ai'`, dan warna merah muda saat error.
+- Bubble user berada di kanan dengan gradasi hijau olive, jam, dan ikon centang ganda (tanpa avatar user).
+- Fungsi `_buildFormattedText()` merapikan teks balasan AI yang mengandung `**tebal**`, `*miring*`, `` `kode` ``, heading `#`, dan daftar poin `* ` / `- ` supaya langsung tampil rapi di `SelectableText.rich`.
 
 #### 9. `lib/widgets/typing_indicator.dart`
-Widget stateful dengan `AnimationController` berulang (`1100 ms`) untuk menganimasikan tiga titik putih yang memantul bergantian di dalam bubble bot selama menunggu balasan server.
+Menampilkan animasi tiga titik memantul di dalam bubble bot menggunakan `AnimationController` (durasi 1100 ms berulang) selama menunggu balasan dari server.
 
 #### 10. `lib/widgets/quick_reply_bar.dart`
-Daftar horizontal (`ListView.separated`) berisi 7 `ActionChip` pertanyaan contoh yang sesuai dengan isi `abot/data.json` (seperti `Halo`, `Apa kabar?`, `Kamu bisa apa?`, `Apa itu vibe coding?`, `Tips fokus saat ngoding`, `Apa itu Cursor?`, dan `Terima kasih`). Chip dinonaktifkan sementara ketika `_isTyping` bernilai `true`.
+Barisan chip horizontal (`ListView.separated`) berisi 7 contoh pertanyaan dari `abot/data.json` (`Halo`, `Apa kabar?`, `Kamu bisa apa?`, `Apa itu vibe coding?`, `Tips fokus saat ngoding`, `Apa itu Cursor?`, dan `Terima kasih`). Tombol otomatis nonaktif sementara saat bot sedang mengetik.
 
 #### 11. `lib/widgets/chat_input_bar.dart`
-Bar input di bagian bawah layar dengan `TextField` di dalam container pill gelap (`hintText: 'ketik disini'`) dan tombol kirim bulat hijau. Saat `isSending` aktif, ikon kirim berubah menjadi `CircularProgressIndicator` kecil agar user tidak mengirim pesan ganda.
+Kolom ketik berbentuk pill gelap di bagian bawah (`ketik disini`) dan tombol kirim bulat hijau. Saat pesan sedang dikirim (`isSending`), ikon kirim berubah menjadi loading bulat kecil supaya tidak terjadi pengiriman ganda.
 
 ### Pengaturan Koneksi per Perangkat
 
-- Tanpa menyalakan backend lokal: cukup jalankan `flutter run`, aplikasi otomatis terhubung ke server cadangan setelah pengecekan lokal 2 detik.
-- Menggunakan backend lokal di Android Emulator: jalankan `php -S 0.0.0.0:8000` di folder `abot`, aplikasi otomatis memakai `http://10.0.2.2:8000`.
-- Menggunakan backend lokal di Web atau Desktop: jalankan `php -S 0.0.0.0:8000` di folder `abot`, aplikasi otomatis memakai `http://localhost:8000`.
-- Menggunakan backend lokal dari HP Android fisik di Wi-Fi yang sama: buka ikon pengaturan di pojok kanan atas aplikasi, lalu isi Base URL dengan IP lokal laptop (contoh: `http://192.168.1.10:8000`).
+- Tanpa menyalakan backend lokal: langsung jalankan `flutter run`, aplikasi otomatis pindah ke server cadangan setelah cek lokal 2 detik.
+- Backend lokal di Android Emulator: jalankan `php -S 0.0.0.0:8000` di folder `abot`, aplikasi otomatis memakai `http://10.0.2.2:8000`.
+- Backend lokal di Web atau Desktop: jalankan `php -S 0.0.0.0:8000` di folder `abot`, aplikasi otomatis memakai `http://localhost:8000`.
+- Backend lokal dari HP Android fisik di Wi-Fi yang sama: buka ikon pengaturan di pojok kanan atas aplikasi, lalu isi Base URL dengan IP lokal laptop (misalnya `http://192.168.1.10:8000`).
 
 ### Cara Menjalankan Project
 
-1. Menjalankan backend lokal (opsional jika ingin menguji server di komputer sendiri):
+Prasyarat: Flutter SDK 3.x (Dart 3.x), serta PHP 8.x dengan ekstensi `php-curl` jika ingin menjalankan backend secara lokal.
+
+1. Menjalankan backend lokal (opsional, tidak wajib jika memakai server cadangan):
    ```bash
    cd abot
    cp .env.example .env
    php -S 0.0.0.0:8000
    ```
-2. Mengunduh dependensi dan menjalankan aplikasi Flutter:
+2. Mengunduh package dan menjalankan aplikasi Flutter:
    ```bash
    cd App_message
    flutter pub get
@@ -224,14 +238,14 @@ Bar input di bagian bawah layar dengan `TextField` di dalam container pill gelap
 
 ### Pengujian Otomatis
 
-Project dilengkapi pengujian dasar di `test/chat_screen_test.dart` menggunakan `MockClient` dari package `http` sehingga tes tidak bergantung pada server aktif. Pengujian mencakup 4 skenario:
+File `test/chat_screen_test.dart` berisi 4 pengujian dasar menggunakan `MockClient` sehingga bisa dijalankan tanpa harus menyalakan server:
 
-1. `ApiConfig.buildChatUri` membentuk path `/index.php` dan query parameter `key` serta `input` dengan benar.
-2. `BotApiService.sendMessage` berhasil mem-parsing respons JSON HTTP 200 OK dari `abot`.
-3. `BotApiService.sendMessage` otomatis beralih ke `fallbackBaseUrl` ketika server lokal gagal dihubungi.
-4. Widget `ChatScreen` menampilkan judul `SiBot`, sapaan pembuka, menerima input teks, dan menampilkan balasan bot di layar.
+1. Pembentukan URL `/index.php` beserta parameter `key` dan `input` di `ApiConfig.buildChatUri`.
+2. Parsing respons JSON HTTP 200 OK di `BotApiService.sendMessage`.
+3. Perpindahan otomatis ke `fallbackBaseUrl` saat server lokal tidak bisa dihubungi.
+4. Tampilan sapaan awal dan alur kirim pesan di widget `ChatScreen`.
 
-Jalankan analisis kode dan pengujian dengan perintah berikut:
+Perintah untuk menjalankan cek lint dan tes:
 
 ```bash
 cd App_message
@@ -239,8 +253,8 @@ flutter analyze
 flutter test
 ```
 
-### Pemecahan Masalah Umum
+### Masalah Umum dan Solusinya
 
-- Pesan `"Koneksi ke server timeout"` muncul terus-menerus: pastikan server PHP di folder `abot` atau server cadangan sedang aktif, dan perangkat memiliki akses internet/jaringan lokal yang sesuai.
-- Balasan selalu menampilkan pesan fallback saat memakai server lokal: pastikan file `abot/.env` sudah dibuat dari `.env.example` dan `AI_API_KEY` sudah diisi jika ingin mengaktifkan modul `botAI.php`.
-- Error `401 API Key is not valid`: cek kesesuaian nilai `API Key` pada menu pengaturan aplikasi dengan `APP_API_KEY` di `abot/.env` (default `qna-st407`).
+- Muncul `"Koneksi ke server timeout"` terus-menerus: cek apakah server PHP di folder `abot` atau server cadangan sedang aktif, dan pastikan koneksi internet/Wi-Fi lancar.
+- Jawaban selalu keluar pesan fallback saat pakai server lokal: pastikan `abot/.env` sudah dibuat dari `.env.example` dan `AI_API_KEY` sudah diisi jika ingin mengaktifkan `botAI.php`.
+- Muncul error `401 API Key is not valid`: samakan API key di menu Pengaturan aplikasi dengan `APP_API_KEY` di `abot/.env` (default `qna-st407`).
