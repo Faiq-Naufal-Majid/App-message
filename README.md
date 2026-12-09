@@ -8,7 +8,7 @@ Repository ini merupakan project tugas responsi pembuatan aplikasi chatbot mobil
 |---|---|---|---|
 | 1 | Anggota 1 | Lead & Integrasi API | Setup repository, konfigurasi API, model data, dan integrasi HTTP |
 | 2 | Anggota 2 | UI Tema & Header | Desain palet warna aplikasi dan komponen header chat |
-| 3 | Anggota 3 | UI Chat & Animasi | Komponen bubble chat, formatting teks balasan, dan animasi mengetik |
+| 3 | Mifta kurniawan | UI Chat & Animasi | Komponen bubble chat, formatting teks balasan, dan animasi mengetik |
 | 4 | Anggota 4 | UI Interaksi & Pengaturan | Kolom input pesan, quick reply, dan menu pengaturan server |
 | 5 | Faiq naufal M | Backend & Pengujian | Pengembangan backend `abot`, deploy ke server, serta pengujian |
 
