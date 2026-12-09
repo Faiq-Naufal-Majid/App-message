@@ -5,7 +5,7 @@ Repository ini merupakan project tugas responsi pembuatan aplikasi chatbot mobil
 ### Anggota Tim
 
 | No | Nama | Peran | Pembagian Tugas |
-|---|---|---|---|---|
+|---|---|---|---|
 | 1 | Anggota 1 | Lead & Integrasi API | Setup repository, konfigurasi API, model data, dan integrasi HTTP |
 | 2 | Anggota 2 | UI Tema & Header | Desain palet warna aplikasi dan komponen header chat |
 | 3 | Anggota 3 | UI Chat & Animasi | Komponen bubble chat, formatting teks balasan, dan animasi mengetik |
