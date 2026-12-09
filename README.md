@@ -4,17 +4,15 @@ Repository ini merupakan project tugas responsi pembuatan aplikasi chatbot mobil
 
 ### Anggota Tim
 
-| No | Nama | NIM | Peran | Pembagian Tugas |
+| No | Nama | Peran | Pembagian Tugas |
 |---|---|---|---|---|
-| 1 | Anggota 1 | `...` | Lead & Integrasi API | Setup repository, konfigurasi API, model data, dan integrasi HTTP |
-| 2 | Anggota 2 | `...` | UI Tema & Header | Desain palet warna aplikasi dan komponen header chat |
-| 3 | Anggota 3 | `...` | UI Chat & Animasi | Komponen bubble chat, formatting teks balasan, dan animasi mengetik |
-| 4 | Anggota 4 | `...` | UI Interaksi & Pengaturan | Kolom input pesan, quick reply, dan menu pengaturan server |
-| 5 | Anggota 5 | `...` | Backend & Pengujian | Pengembangan backend `abot`, deploy ke server, serta pengujian |
+| 1 | Anggota 1 | Lead & Integrasi API | Setup repository, konfigurasi API, model data, dan integrasi HTTP |
+| 2 | Anggota 2 | UI Tema & Header | Desain palet warna aplikasi dan komponen header chat |
+| 3 | Anggota 3 | UI Chat & Animasi | Komponen bubble chat, formatting teks balasan, dan animasi mengetik |
+| 4 | Anggota 4 | UI Interaksi & Pengaturan | Kolom input pesan, quick reply, dan menu pengaturan server |
+| 5 | Anggota 5 | Backend & Pengujian | Pengembangan backend `abot`, deploy ke server, serta pengujian |
 
 ### Catatan untuk Anggota Tim Sebelum Push Perubahan
-
-Agar pengerjaan kelompok tetap rapi dan tidak saling menimpa kode satu sama lain, perhatikan aturan berikut sebelum melakukan commit atau push:
 
 1. Selalu tarik pembaruan terbaru dari `main` sebelum mulai mengedit kode:
    ```bash
