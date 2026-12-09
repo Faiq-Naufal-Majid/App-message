@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_theme.dart';
 
 /// Area input pesan di bagian bawah:
@@ -52,10 +53,7 @@ class ChatInputBar extends StatelessWidget {
                 enabled: !isSending,
                 textInputAction: TextInputAction.send,
                 onSubmitted: (_) => onSend(),
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 14.5,
-                ),
+                style: const TextStyle(color: Colors.white, fontSize: 14.5),
                 cursorColor: AppTheme.primaryGreen,
                 decoration: InputDecoration(
                   hintText: 'ketik disini',
@@ -91,8 +89,9 @@ class ChatInputBar extends StatelessWidget {
                         padding: EdgeInsets.all(13),
                         child: CircularProgressIndicator(
                           strokeWidth: 2.4,
-                          valueColor:
-                              AlwaysStoppedAnimation<Color>(Colors.white),
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            Colors.white,
+                          ),
                         ),
                       )
                     : const Icon(

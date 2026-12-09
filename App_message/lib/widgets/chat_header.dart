@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_theme.dart';
 
 /// Header hijau khas referensi desain dengan avatar SiBot di tengah,
@@ -32,9 +33,7 @@ class ChatHeader extends StatelessWidget {
             AppTheme.primaryGreenDark,
           ],
         ),
-        borderRadius: const BorderRadius.vertical(
-          bottom: Radius.circular(28),
-        ),
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
         boxShadow: [
           BoxShadow(
             color: AppTheme.primaryGreenDark.withValues(alpha: 0.25),
@@ -106,8 +105,10 @@ class ChatHeader extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 3,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.black.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(20),
@@ -168,11 +169,7 @@ class _HeaderIconButton extends StatelessWidget {
           customBorder: const CircleBorder(),
           child: Padding(
             padding: const EdgeInsets.all(9),
-            child: Icon(
-              icon,
-              color: Colors.white,
-              size: 20,
-            ),
+            child: Icon(icon, color: Colors.white, size: 20),
           ),
         ),
       ),

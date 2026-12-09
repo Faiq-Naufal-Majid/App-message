@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../config/api_config.dart';
 import '../models/chat_message.dart';
 import '../services/bot_api_service.dart';
@@ -192,10 +193,7 @@ class _ChatScreenState extends State<ChatScreen> {
               const SizedBox(height: 6),
               Text(
                 'Sesuaikan alamat server PHP di folder abot sesuai perangkat yang dipakai.',
-                style: TextStyle(
-                  fontSize: 12.5,
-                  color: Colors.grey.shade600,
-                ),
+                style: TextStyle(fontSize: 12.5, color: Colors.grey.shade600),
               ),
               const SizedBox(height: 16),
               TextField(
@@ -264,8 +262,9 @@ class _ChatScreenState extends State<ChatScreen> {
                     Navigator.of(sheetContext).pop();
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content:
-                            Text('Server diatur ke ${_apiService.baseUrl}'),
+                        content: Text(
+                          'Server diatur ke ${_apiService.baseUrl}',
+                        ),
                         behavior: SnackBarBehavior.floating,
                       ),
                     );
@@ -331,18 +330,12 @@ class _PresetChip extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
 
-  const _PresetChip({
-    required this.label,
-    required this.onTap,
-  });
+  const _PresetChip({required this.label, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     return ActionChip(
-      label: Text(
-        label,
-        style: const TextStyle(fontSize: 11.5),
-      ),
+      label: Text(label, style: const TextStyle(fontSize: 11.5)),
       backgroundColor: AppTheme.primaryGreenSoft,
       side: BorderSide.none,
       onPressed: onTap,
