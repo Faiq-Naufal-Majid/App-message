@@ -2,9 +2,6 @@ import 'package:flutter/material.dart';
 import '../models/chat_message.dart';
 import '../theme/app_theme.dart';
 
-/// Widget gelembung pesan (chat bubble) untuk bot dan user.
-/// - Bot: rata kiri, avatar robot gelap, bubble abu gelap.
-/// - User: rata kanan, bubble hijau olive, avatar user gelap.
 class ChatBubble extends StatelessWidget {
   final ChatMessage message;
 
@@ -38,6 +35,11 @@ class ChatBubble extends StatelessWidget {
               isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
+            // Avatar bot hanya ditampilkan di sebelah kiri (!isUser)
+            if (!isUser) ...[
+              _buildAvatar(isUser: false, isError: message.isError),
+              const SizedBox(width: 8),
+            ],
             ConstrainedBox(
               constraints: BoxConstraints(maxWidth: maxBubbleWidth),
               child: Container(
@@ -160,10 +162,6 @@ class ChatBubble extends StatelessWidget {
                 ),
               ),
             ),
-            if (isUser) ...[
-              const SizedBox(width: 8),
-              _buildAvatar(isUser: true, isError: false),
-            ],
           ],
         ),
       ),
